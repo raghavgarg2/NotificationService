@@ -1,0 +1,24 @@
+# Create an email notification
+curl -X POST http://localhost:8080/api/notifications \
+  -H 'Content-Type: application/json' \
+  -d '{"userId":"user123","channel":"EMAIL","email":"test@example.com","message":"Test email"}'
+
+# Create a simulated SMS notification
+curl -X POST http://localhost:8080/api/notifications \
+  -H 'Content-Type: application/json' \
+  -d '{"userId":"user123","channel":"SMS","phone":"+14155550123","message":"Test SMS"}'
+
+# List notifications
+curl http://localhost:8080/api/notifications
+
+# Fetch a notification by ID
+curl http://localhost:8080/api/notifications/1
+
+# Fetch notifications for a user
+curl http://localhost:8080/api/notifications/user/user123
+
+# Filter by status
+curl http://localhost:8080/api/notifications/status/FAILED
+
+# Retry a failed notification
+curl -X POST http://localhost:8080/api/notifications/1/retry
