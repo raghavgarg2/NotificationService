@@ -29,3 +29,32 @@ To send real email, copy `.env.example` to `.env` and set `MAIL_USERNAME` and `M
 
 The bundled database credentials are for local development only. Change them before using this setup outside a local machine.
 
+## API
+
+| Method | Endpoint | Description |
+| --- | --- | --- |
+| `POST` | `/api/notifications` | Create and queue a notification |
+| `POST` | `/api/notifications/send` | Alias for creating a notification |
+| `GET` | `/api/notifications` | List notifications |
+| `GET` | `/api/notifications/{id}` | Get one notification |
+| `GET` | `/api/notifications/user/{userId}` | List notifications for a user |
+| `GET` | `/api/notifications/status/{status}` | Filter by status |
+| `POST` | `/api/notifications/{id}/retry` | Retry a failed notification |
+
+Example email request:
+
+```sh
+curl -X POST http://localhost:8080/api/notifications \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "userId": "user-123",
+    "channel": "EMAIL",
+    "email": "recipient@example.com",
+    "message": "Your order has shipped."
+  }'
+```
+
+The create endpoint returns `202 Accepted` with the notification record. The initial status is `PENDING`; a Kafka consumer later updates it to `SENT`, `SIMULATED`, or `FAILED`.
+
+For SMS, provide `"channel": "SMS"` and a phone number in international format. The current implementation records the notification as `SIMULATED`; it does not send an SMS.
+
