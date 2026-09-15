@@ -58,3 +58,18 @@ The create endpoint returns `202 Accepted` with the notification record. The ini
 
 For SMS, provide `"channel": "SMS"` and a phone number in international format. The current implementation records the notification as `SIMULATED`; it does not send an SMS.
 
+## Statuses
+
+- `PENDING`: saved and waiting for delivery.
+- `PROCESSING`: a worker is attempting delivery.
+- `SENT`: SMTP accepted the email.
+- `SIMULATED`: the SMS path ran without a real provider.
+- `FAILED`: delivery or queue publication exhausted its retry policy.
+
+Outbox publication retries with increasing delays and marks an event failed after five attempts. Kafka consumers retry a failed delivery three times after the initial attempt, then publish it to `notification.dlq`. Failed notification records can be retried through the API.
+
+## Development notes
+
+Run the dependencies with `docker compose up -d postgres kafka redis`, set the environment variables described in `application.properties`, and start the service with `mvn spring-boot:run`.
+
+The outbox poller is intended for a single application instance. It does not yet claim rows safely across multiple instances. Kafka delivery is at-least-once: a process failure after a provider accepts an email but before the database records success can cause a duplicate delivery. The API currently has no authentication, and list endpoints are not paginated; this is a learning/demo project rather than a production-ready service.
